@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Diario y Diccionario de Sueños 🌙</title>
+  <style>
+    body {
+      background: linear-gradient(to bottom right, #cfd9df, #e2ebf0);
+      color: #2e2e2e;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #b08fc2;
+      text-shadow: 0 0 10px rgba(176, 143, 194, 0.4);
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 80%;
+      height: 100px;
+      margin: 10px 0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #d9cfe0;
+      resize: none;
+      background-color: #faf7fb;
+      color: #333;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #b08fc2;
+      box-shadow: 0 0 6px rgba(176, 143, 194, 0.4);
+    }
+
+    button {
+      background: #f7d794;
+      color: #444;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 6px;
+      cursor: pointer;
+      transition: 0.25s;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    button:hover {
+      background: #ffe8a1;
+      transform: translateY(-1px);
+    }
+
+    .resultado {
+      width: 80%;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 15px;
+      border-radius: 12px;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .diccionario {
+      margin-top: 20px;
+      text-align: left;
+      width: 80%;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .diccionario h3 {
+      color: #7d5ba6;
+    }
+
+    input {
+      padding: 8px;
+      border-radius: 8px;
+      border: 2px solid #d9cfe0;
+      width: 200px;
+      background-color: #faf7fb;
+      color: #333;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #b08fc2;
+      box-shadow: 0 0 6px rgba(176, 143, 194, 0.4);
+    }
+
+    b {
+      color: #7d5ba6;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌙 Diario y Diccionario de Sueños</h1>
+  <textarea id="sueno" placeholder="Escribe aquí tu sueño..."></textarea><br>
+  <button onclick="analizarSueno()">Analizar sueño</button>
+  <button onclick="verSuenos()">Ver sueños guardados</button>
+  <button onclick="limpiar()">Limpiar</button>
+
+  <div class="resultado" id="resultado"></div>
+
+  <div class="diccionario">
+    <h3>🔮 Buscar significado</h3>
+    <input type="text" id="palabra" placeholder="Ej: mar, examen...">
+    <button onclick="buscar()">Buscar</button>
+    <p id="significado"></p>
+  </div>
+
+  <script>
+    const significados = {
+      "volar": "Simboliza libertad, deseo de escapar o alcanzar metas.",
+      "caer": "Representa inseguridad o miedo a perder el control.",
+      "agua": "Refleja emociones, limpieza o renovación espiritual.",
+      "muerte": "Suele representar cambios o transformaciones.",
+      "fuego": "Puede simbolizar pasión, destrucción o energía interior.",
+      "serpiente": "Puede significar traición, tentación o sabiduría.",
+      "casa": "Representa tu mente o estado emocional interior.",
+      "niño": "Símbolo de inocencia, nuevos comienzos o vulnerabilidad.",
+      "oscuridad": "Simboliza miedo, confusión o lo desconocido.",
+      "mar": "Simboliza el inconsciente, las emociones profundas y el poder interior.",
+      "río": "Representa el paso del tiempo, los cambios y el fluir de la vida.",
+      "lluvia": "Purificación, tristeza pasajera o liberación emocional.",
+      "viento": "Cambio, libertad o energía vital invisible.",
+      "luz": "Claridad, comprensión, esperanza o revelación.",
+      "camino": "Dirección de la vida, decisiones o búsqueda personal.",
+      "puerta": "Nuevas oportunidades, cambios o inicio de algo nuevo.",
+      "espejo": "Autoevaluación, identidad o deseo de conocerse mejor.",
+      "madre": "Protección, cuidado o dependencia emocional.",
+      "padre": "Autoridad, guía o deseo de apoyo.",
+      "animal": "Instintos, naturaleza interior o emociones básicas.",
+      "perro": "Amistad, fidelidad o protección.",
+      "gato": "Independencia, intuición o misterio.",
+      "pájaro": "Libertad, esperanza o mensajes espirituales.",
+      "amor": "Deseo, unión o aceptación interior.",
+      "beso": "Afecto, deseo o reconciliación.",
+      "llorar": "Liberación emocional, tristeza o alivio.",
+      "risa": "Liberación, esperanza o aceptación de la vida.",
+      "escuela": "Aprendizaje, recuerdos del pasado o presión social.",
+      "examen": "Autoevaluación o miedo al fracaso.",
+      "viajar": "Cambio, deseo de libertad o evolución personal.",
+      "auto": "Control, decisiones y dirección personal.",
+      "montaña": "Desafíos, crecimiento o metas personales difíciles.",
+      "mariposa": "Transformación, ligereza o evolución interior.",
+      "ciudad": "Interacción social o sobrecarga mental.",
+      "tiempo": "Reflexión sobre el pasado o ansiedad por el futuro.",
+  "armonía": "una combinación agradable o equilibrada de elementos diferentes",
+  "tranquilo": "calmado, pacífico y sin perturbaciones ni ruidos",
+  "abrazar": "aceptar o apoyar algo con gusto o entusiasmo",
+  "vagar": "moverse sin un destino o propósito fijo",
+  "chispa": "una pequeña luz o idea que puede iniciar algo grande",
+  "susurro": "hablar muy suavemente, usando el aliento más que la voz",
+  "soñador": "que tiene una cualidad mágica, agradable o irreal",
+  "serenidad": "estado de calma, paz y ausencia de preocupaciones",
+  "enfocar": "centrar la atención o el interés en algo",
+  "movimiento": "acto o proceso de cambiar de lugar o posición",
+  "equilibrio": "estado donde las cosas están en proporciones correctas",
+  "renovar": "hacer que algo recupere su estado o energía original",
+  "valentía": "capacidad de actuar frente al miedo o el peligro",
+  "verdad": "conformidad de algo con los hechos o la realidad",
+  "bondad": "cualidad de ser amable, generoso y considerado",
+  "inspirar": "estimular el pensamiento o las emociones de alguien",
+  "crear": "dar origen o existencia a algo nuevo",
+  "descubrir": "encontrar algo que estaba oculto o desconocido",
+  "reflexión": "acto de pensar profundamente sobre algo",
+  "libertad": "capacidad de actuar según la propia voluntad",
+  "esperanza": "confianza en que algo bueno sucederá",
+  "energía": "fuerza o vitalidad para realizar actividades",
+  "camino": "ruta o dirección que se sigue hacia un objetivo",
+  "meta": "fin o resultado que se desea alcanzar",
+  "creer": "aceptar algo como verdadero o posible",
+  "descanso": "pausa para recuperar fuerzas o tranquilidad",
+  "fluir": "moverse con suavidad y sin interrupciones",
+  "naturaleza": "conjunto de seres vivos y elementos del entorno físico",
+  "alegría": "emoción de placer y bienestar",
+  "propósito": "intención o motivo que guía una acción",
+  "sabiduría": "capacidad de actuar con conocimiento y buen juicio",
+  "crecimiento": "proceso de desarrollo físico, mental o espiritual",
+  "luz": "energía que hace visibles los objetos",
+  "conectar": "establecer una relación o vínculo entre cosas o personas",
+  "silencio": "ausencia de sonido o ruido",
+  "calma": "estado de tranquilidad y control interior",
+  "viaje": "recorrido o experiencia que implica aprendizaje o cambio",
+  "momento": "instante breve o específico en el tiempo",
+  "corazón": "símbolo del amor, la emoción y la sinceridad",
+  "mente": "conjunto de capacidades intelectuales y emocionales",
+  "sueño": "serie de pensamientos o imágenes durante el dormir",
+  "pasión": "emoción intensa o entusiasmo por algo",
+  "vida": "existencia de los seres humanos y los organismos",
+  "fortaleza": "capacidad de resistir dificultades o desafíos",
+  "compasión": "sentimiento de empatía hacia el sufrimiento ajeno",
+  "resiliencia": "capacidad de superar situaciones difíciles y seguir adelante",
+  "paciencia": "habilidad para soportar la espera o las dificultades sin perder la calma",
+  "deseo": "ansia o aspiración de conseguir algo",
+  "claridad": "cualidad de ser fácil de entender o percibir",
+  "belleza": "cualidad de algo que produce placer al ser percibido",
+  "aceptar": "recibir algo voluntariamente o sin oposición",
+  "aventura": "experiencia emocionante o inusual",
+  "motivación": "impulso que lleva a realizar una acción",
+  "gratitud": "sentimiento de aprecio y reconocimiento por algo recibido",
+  "descanso": "pausa para reponer energía física o mental",
+  "respirar": "tomar aire para vivir y relajarse",
+  "entender": "comprender el significado de algo",
+  "transformar": "cambiar completamente la forma o el aspecto de algo",
+  "progreso": "avance o mejora en un proceso o situación",
+  "renacer": "volver a vivir o comenzar de nuevo",
+  "silencioso": "que no produce ruido o que actúa con discreción",
+  "paz": "estado de armonía y ausencia de conflictos",
+  "alegre": "que muestra felicidad o entusiasmo",
+  "motivador": "que impulsa o anima a actuar",
+  "soñar": "imaginar algo que se desea o anhela",
+  "descubrir": "encontrar algo nuevo o desconocido",
+  "mirada": "acción de dirigir los ojos hacia algo o alguien",
+  "abrazo": "acción de rodear con los brazos para demostrar afecto",
+  "florecer": "desarrollarse o alcanzar plenitud",
+  "confianza": "seguridad en las propias capacidades o en los demás",
+  "entusiasmo": "emoción intensa que impulsa a actuar",
+  "espíritu": "parte interior e invisible del ser humano",
+  "comprender": "captar el significado o la naturaleza de algo",
+  "aceptación": "acto de asumir una situación o realidad",
+  "refugio": "lugar o sentimiento de protección y seguridad",
+  "brillo": "luz que refleja o emite algo con intensidad",
+  "armonizar": "poner en acuerdo o equilibrio diferentes elementos",
+  "vibrar": "experimentar una emoción intensa o energía positiva",
+  "soledad": "estado de estar solo, a veces buscado para la reflexión",
+  "entender": "percibir el significado de algo con claridad",
+  "perspectiva": "manera de considerar o analizar una situación",
+  "constancia": "perseverancia en una acción o propósito",
+  "creatividad": "capacidad de generar ideas originales o útiles",
+  "disciplina": "control y orden en la conducta o en el trabajo",
+  "fuerza": "capacidad física o mental para actuar",
+  "armonioso": "que mantiene una relación agradable entre las partes",
+  "luz interior": "claridad o sabiduría que surge desde dentro de una persona",
+  "autenticidad": "cualidad de ser verdadero y fiel a uno mismo",
+  "plenitud": "estado de satisfacción y realización total",
+  "sencillez": "ausencia de complicación o exceso; naturalidad",
+  "intuición": "capacidad de comprender algo sin razonamiento consciente",
+  "curiosidad": "deseo de aprender o conocer cosas nuevas",
+  "dedicación": "entrega o esfuerzo constante hacia una tarea o meta",
+  "respeto": "consideración o valoración hacia los demás",
+  "armonía interior": "estado de equilibrio y paz personal"
+   
+ };
+
+    function analizarSueno() {
+      const texto = document.getElementById('sueno').value.toLowerCase().trim();
+      const resultado = document.getElementById('resultado');
+
+      if (!texto) {
+        resultado.innerHTML = "⚠️ Escribe un sueño primero.";
+        return;
+      }
+
+      const fecha = new Date().toLocaleDateString();
+      let suenos = JSON.parse(localStorage.getItem("suenos")) || [];
+      suenos.push({ fecha, texto });
+      localStorage.setItem("suenos", JSON.stringify(suenos));
+
+      let encontrados = [];
+      for (const palabra in significados) {
+        if (texto.includes(palabra)) {
+          encontrados.push(`<b>${palabra}</b>: ${significados[palabra]}`);
+        }
+      }
+
+      resultado.innerHTML = encontrados.length > 0
+        ? `<h3>🔍 Análisis:</h3><p>${encontrados.join("<br>")}</p>`
+        : "No se encontraron símbolos reconocidos.";
+    }
+
+    function verSuenos() {
+      const resultado = document.getElementById('resultado');
+      const suenos = JSON.parse(localStorage.getItem("suenos")) || [];
+      if (suenos.length === 0) {
+        resultado.innerHTML = "📂 No hay sueños guardados.";
+        return;
+      }
+      let html = "<h3>📜 Sueños guardados:</h3>";
+      suenos.forEach(s => {
+        html += `<p><b>${s.fecha}:</b> ${s.texto}</p>`;
+      });
+      resultado.innerHTML = html;
+    }
+
+    function buscar() {
+      const palabra = document.getElementById('palabra').value.toLowerCase().trim();
+      const significado = document.getElementById('significado');
+      if (significados[palabra]) {
+        significado.innerHTML = `<b>${palabra}:</b> ${significados[palabra]}`;
+      } else {
+        significado.innerHTML = "❓ No se encontró significado para esa palabra.";
+      }
+    }
+
+    function limpiar() {
+      document.getElementById('sueno').value = "";
+      document.getElementById('resultado').innerHTML = "";
+      document.getElementById('significado').innerHTML = "";
+      document.getElementById('palabra').value = "";
+    }
+  </script>
+</body>
+</html>
